@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marabrasa, arrocería inventada · Web de muestra de Firma Studio</title>
+<meta name="description" content="Concepto de web para una arrocería: arroces que giran al deslizar, ficha con alérgenos, pedido y reserva de demostración. Negocio inventado.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0C1424">
+<!-- La página no puede enviar datos a ningún sitio: conexiones y formularios bloqueados. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="letra/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/lonja.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-tono="noche">
+<a class="salto" href="#carta">Ir a la carta</a>
+
+<header class="cabecera" id="cabecera">
+  <p class="aviso">Concepto · negocio inventado. Precios y datos de ejemplo.</p>
+  <div class="barra">
+    <a class="marca" href="#inicio">Marabrasa</a>
+    <nav aria-label="Principal">
+      <a href="#carta">Carta</a>
+      <a href="#fuego">El fuego</a>
+      <a href="#visita">Horario</a>
+    </nav>
+    <button class="cesta" id="abrir-pedido" type="button" aria-label="Ver tu pedido, 0 platos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.600a2 2 0 0 1-2-1.800zM8 9l3-5M16 9l-3-5"/></svg>
+      <span id="cuenta" hidden>0</span>
+    </button>
+    <a class="boton boton-azafran" href="#reserva">Reservar<span class="solo-ancho"> mesa</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="mesa" id="inicio" aria-label="Los cuatro arroces de la casa">
+    <div class="escenario" id="escenario">
+      <canvas id="lienzo" aria-hidden="true"></canvas>
+      <div class="hueco" id="hueco"><img id="fija" src="img/lonja.webp" width="900" height="900" alt="Paellera vista desde arriba con arroz de langostinos, mejillones y almejas"></div>
+      <button class="tocar" id="tocar" type="button"><span class="oculto">Ver la ficha de </span><span class="oculto" id="tocar-nombre">Lonja</span></button>
+
+      <div class="texto" id="texto">
+        <h1>Arrocería a la leña</h1>
+        <div class="ficha-corta" id="corta" aria-live="polite">
+          <p class="nombre" id="nombre">Lonja</p>
+          <p class="que" id="que">Langostinos, mejillones, almejas y calamar en caldo de pescado de roca.</p>
+          <ul class="etiquetas" id="etiquetas"><li>Seco</li><li>Con marisco</li></ul>
+          <p class="precio"><strong id="precio">19 €</strong> por persona</p>
+        </div>
+        <div class="acciones">
+          <button class="boton boton-claro" id="ver-ficha" type="button">Ver y añadir</button>
+          <a class="enlace" href="#carta">Toda la carta</a>
+        </div>
+      </div>
+
+      <div class="ruleta" role="group" aria-label="Elegir arroz">
+        <button type="button" data-ir="0" aria-pressed="true"><img src="img/lonja-mini.webp" width="320" height="320" alt=""><span>Lonja</span></button>
+        <button type="button" data-ir="1" aria-pressed="false"><img src="img/lena-mini.webp" width="320" height="320" alt=""><span>Corral</span></button>
+        <button type="button" data-ir="2" aria-pressed="false"><img src="img/negro-mini.webp" width="320" height="320" alt=""><span>Tinta</span></button>
+        <button type="button" data-ir="3" aria-pressed="false"><img src="img/huerta-mini.webp" width="320" height="320" alt=""><span>Huerta</span></button>
+      </div>
+      <button class="mover" id="mover" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-pausa" d="M8 5v14M16 5v14"/><path class="p-sigue" d="M8 5l11 7-11 7z"/></svg><span id="mover-texto">Parar giro</span></button>
+    </div>
+  </section>
+
+  <section class="carta" id="carta">
+    <div class="carta-cab">
+      <h2>La carta</h2>
+      <p>Los arroces se hacen al momento, desde dos personas. Precios de ejemplo.</p>
+    </div>
+    <div class="arroces" id="arroces"></div>
+    <div class="resto">
+      <div><h3>Para abrir</h3><ul class="lista" id="abrir"></ul></div>
+      <div><h3>Para acabar</h3><ul class="lista" id="acabar"></ul></div>
+    </div>
+  </section>
+
+  <section class="fuego" id="fuego">
+    <picture><source media="(max-width: 700px)" srcset="img/fuego-p.webp"><img src="img/fuego-g.webp" width="1680" height="1050" loading="lazy" alt="Paellera de arroz de marisco sobre azulejos oscuros, con luz baja"></picture>
+    <div class="fuego-texto">
+      <h2>El fuego manda</h2>
+      <p>Un arroz es cuestión de cuándo subir y cuándo bajar la llama. Toca cada momento.</p>
+    </div>
+    <div class="curva">
+      <div class="grafica" aria-hidden="true">
+        <svg viewBox="0 0 1000 260" preserveAspectRatio="none"><path class="brasa" d="M0 70C60 40 200 34 300 48C380 60 380 170 460 178C560 188 640 184 690 176C730 168 735 44 775 40C800 38 806 226 840 240C900 250 960 252 1000 252V260H0Z"/></svg>
+        <svg id="llama" viewBox="0 0 1000 260" preserveAspectRatio="none"><path class="llama" d="M0 70C60 40 200 34 300 48C380 60 380 170 460 178C560 188 640 184 690 176C730 168 735 44 775 40C800 38 806 226 840 240C900 250 960 252 1000 252"/></svg>
+      </div>
+      <div class="momentos" id="momentos" role="group" aria-label="Momentos de la cocción">
+        <button type="button" aria-pressed="true"><b>0–8 min</b><span>Fuego vivo</span></button>
+        <button type="button" aria-pressed="false"><b>8–16 min</b><span>Fuego manso</span></button>
+        <button type="button" aria-pressed="false"><b>16–18 min</b><span>Último golpe</span></button>
+        <button type="button" aria-pressed="false"><b>5 min más</b><span>Reposo</span></button>
+      </div>
+      <p class="explica" id="explica" aria-live="polite">El caldo hierve con fuerza y el grano se reparte. A partir de aquí ya no se remueve.</p>
+      <p class="nota">Tiempos orientativos, de ejemplo.</p>
+    </div>
+  </section>
+
+  <section class="reserva" id="reserva">
+    <div class="reserva-cab">
+      <h2>Reserva tu mesa</h2>
+      <p class="demo">Demostración: no reserva nada ni envía datos.</p>
+    </div>
+    <form id="form-reserva" novalidate>
+      <fieldset><legend>Día</legend><div class="opciones dias" id="dias"></div></fieldset>
+      <fieldset><legend>Hora</legend><div class="opciones" id="horas"></div></fieldset>
+      <fieldset><legend>Personas</legend>
+        <div class="contador"><button type="button" data-suma="-1" aria-label="Una persona menos">−</button><output id="personas">2</output><button type="button" data-suma="1" aria-label="Una persona más">+</button></div>
+      </fieldset>
+      <fieldset><legend>¿Dejamos el arroz encargado?</legend><div class="opciones" id="encargo"></div></fieldset>
+      <button class="boton boton-noche" type="submit" id="confirmar">Reservar mesa</button>
+      <p class="resultado" id="resultado" role="status"></p>
+    </form>
+  </section>
+
+  <section class="visita" id="visita">
+    <h2>Horario</h2>
+    <dl>
+      <div><dt>Miércoles a domingo</dt><dd>13:00–16:00</dd></div>
+      <div><dt>Viernes y sábado</dt><dd>también 20:30–23:00</dd></div>
+      <div><dt>Lunes y martes</dt><dd>Cerrado</dd></div>
+      <div><dt>Dónde</dt><dd>Aquí irían la dirección y el mapa del negocio</dd></div>
+    </dl>
+    <p class="nota">Datos de ejemplo.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="marca-grande" aria-hidden="true">Marabrasa</p>
+  <div class="pie">
+    <p>Concepto de <strong>Firma Studio</strong>. Marabrasa no existe: el negocio, los platos, los precios y los horarios son inventados. Las imágenes son de producción propia, hechas por ordenador.</p>
+    <a class="boton boton-azafran" href="#reserva">Reservar mesa</a>
+  </div>
+</footer>
+
+<dialog class="panel" id="ficha" aria-labelledby="f-nombre">
+  <div class="panel-dentro">
+    <div class="panel-foto"><img id="f-foto" src="img/lonja.webp" width="900" height="900" alt=""></div>
+    <div class="asa" aria-hidden="true"></div>
+    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar la ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="f-nombre">Lonja</h2>
+    <p id="f-que"></p>
+    <h3>Alérgenos</h3>
+    <ul class="alergenos" id="f-alergenos"></ul>
+    <p class="nota">De ejemplo. En una web real los confirma el negocio.</p>
+    <h3 id="f-tam">Tamaño de la paellera</h3>
+    <div class="tamanos" id="f-tamanos" role="group" aria-labelledby="f-tam"></div>
+    <button class="boton boton-azafran ancho" id="f-anadir" type="button">Añadir al pedido<span id="f-total">38 €</span></button>
+  </div>
+</dialog>
+
+<dialog class="panel" id="pedido" aria-labelledby="p-titulo">
+  <div class="panel-dentro">
+    <div class="asa" aria-hidden="true"></div>
+    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar el pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="p-titulo">Tu pedido</h2>
+    <ul class="lineas" id="p-lineas"></ul>
+    <p class="total" id="p-total"></p>
+    <button class="boton boton-azafran ancho" id="p-enviar" type="button">Hacer el pedido</button>
+    <p class="nota" id="p-nota" role="status">Demostración: no se envía ni se cobra nada.</p>
+  </div>
+</dialog>
+
+<div class="aviso-flota" id="flota" role="status"></div>
+<script src="js/mesa.js"></script>
+<script src="js/web.js"></script>
+</body>
+</html>
