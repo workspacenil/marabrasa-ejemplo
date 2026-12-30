@@ -100,8 +100,9 @@
     medir() {
       const r = this.c.getBoundingClientRect(), h = this.hueco.getBoundingClientRect(), W = r.width, H = r.height;
       if (!W || !H) return;
-      const dpr = this.nitidez || Math.min(devicePixelRatio || 1, 2);
-      this.W = W; this.H = H; this.c.width = Math.round(W * dpr); this.c.height = Math.round(H * dpr);
+      const dpr = this.nitidez || Math.min(devicePixelRatio || 1, W < 860 ? 1.5 : 2);   // en móvil, menos píxeles = más fluido
+      const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+      this.W = W; this.H = H; if (this.c.width !== cw || this.c.height !== ch) { this.c.width = cw; this.c.height = ch; }
       this.S = h.width; this.x = h.left - r.left + h.width / 2; this.y = h.top - r.top + h.height / 2;
       this.movil = W < 860; this.grande = this.S * dpr > 1000; this.cm = this.S / LARGO;
       /* en escritorio los platos llegan de abajo a arriba por un arco; en móvil, de lado */
@@ -114,7 +115,9 @@
       dt = Math.min(dt, .05);
       if (!this.arrastra) {
         if (this.quieto) { this.pos = this.meta; this.vel = 0; }
-        else for (let k = 0; k < 4; k++) {                // muelle sin rebote, en pasos cortos: siempre continuo
+        else if (this.sigue) {          // con el dedo en la página: respuesta directa, sin rebote
+          this.pos += (this.meta - this.pos) * (1 - Math.exp(-dt * 16)); this.vel = 0;
+        } else for (let k = 0; k < 4; k++) {                // muelle sin rebote, en pasos cortos: siempre continuo
           const h = dt / 4, w = 6.4, a = w * w * (this.meta - this.pos) - 2 * w * .93 * this.vel;
           this.vel += a * h; this.pos += this.vel * h;
         }

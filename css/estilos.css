@@ -48,7 +48,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 body[data-tono="hueso"] .cabecera:not(.pegada) .barra { color: var(--noche); }
 
 /* ---------- la mesa */
-.mesa { --tinta: var(--marfil); --fondo-tinta: var(--noche); height: calc(100svh + 165vh); background: #0d1a30; }
+.mesa { --tinta: var(--marfil); --fondo-tinta: var(--noche); height: 280svh; background: #0d1a30; }
 body[data-tono="hueso"] .mesa { --tinta: var(--noche); --fondo-tinta: var(--marfil); }
 html.quieto .mesa { height: 100svh; min-height: 640px; }
 .escenario { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; color: var(--tinta); transition: color .35s .12s; background: #0d1a30 url("../img/mesa-azul-p.webp") center / 1100px; user-select: none; -webkit-user-select: none; }
@@ -202,3 +202,4 @@ footer { background: var(--noche); color: var(--marfil); padding: 40px var(--mar
 
 /* solo al grabar el vídeo */
 .captura .panel { z-index: 30; } .captura .panel[open] { box-shadow: 0 0 0 300vmax #050b1799; } .captura { scroll-behavior: auto; } .captura :focus-visible { outline: none; }
+@media (max-width: 420px) { .aviso { font-size: 11.5px; padding-inline: 8px; } }

@@ -44,10 +44,10 @@
   }
   /* plan B sin tarjeta gráfica: foto fija y su azulejo */
   function sinMesa() { mesa = null; raiz.classList.remove("gl"); fija.src = `img/${PLATOS[actual].id}.webp`; escena.style.backgroundImage = `url(img/mesa-${PLATOS[actual].mesa}-p.webp)`; }
-  function elegir(i, mover) {
+  function elegir(i, mover, deScroll) {
     i = Math.min(Math.max(i, 0), N - 1);
     if (mover && !quieto) { const y = scrollDe(i); if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" }); }
-    if (mesa) mesa.meta = i;
+    if (mesa && !deScroll) { mesa.meta = i; mesa.sigue = false; }
     if (i === actual) return;
     actual = i; document.body.dataset.tono = PLATOS[i].claro ? "hueso" : "noche";
     $$(".ruleta button").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
@@ -55,12 +55,19 @@
     if (!mesa) sinMesa();
   }
   const recorrido = () => seccion.offsetHeight - escena.offsetHeight;
-  const scrollDe = i => seccion.offsetTop + recorrido() * (i + .5) / N * 1 * (i === 0 ? 0 : 1);
+  const scrollDe = i => seccion.offsetTop + recorrido() * i / (N - 1);
+  /* el plato sigue al scroll de forma continua, con un pequeño reposo en cada arroz */
+  const reposo = x => { const k = Math.floor(x), f = Math.min(Math.max((x - k - .12) / .76, 0), 1); return k + f * f * (3 - 2 * f); };
+  let asienta = 0;
   function alDeslizar() {
     $("#cabecera").classList.toggle("pegada", scrollY > seccion.offsetHeight - 210);
     if (quieto || (mesa && mesa.arrastra)) return;
     const r = recorrido(); if (r <= 0 || scrollY > seccion.offsetHeight) return;
-    elegir(Math.min(Math.floor(Math.max(scrollY - seccion.offsetTop, 0) / r * N), N - 1));
+    const x = Math.min(Math.max(scrollY - seccion.offsetTop, 0) / r, 1) * (N - 1);
+    if (mesa) { mesa.meta = reposo(x); mesa.sigue = true; }
+    elegir(Math.round(x), false, true);
+    clearTimeout(asienta);                    // al parar, se coloca en el arroz más cercano
+    asienta = setTimeout(() => { if (mesa && mesa.sigue) { mesa.sigue = false; mesa.meta = Math.round(x); } }, 220);
   }
   addEventListener("scroll", alDeslizar, { passive: true });
   $$(".ruleta button").forEach(b => b.addEventListener("click", () => elegir(+b.dataset.ir, true)));
